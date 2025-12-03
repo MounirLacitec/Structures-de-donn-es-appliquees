@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours C# : Fonctions de Tri et de Recherche</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+
+    <style>
+        /* --- Styles Généraux --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            border-left: 5px solid #3498db;
+            padding-left: 10px;
+        }
+
+        h3 {
+            color: #2980b9;
+            margin-top: 25px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        /* --- Mise en forme du Code (Highlight.js gère la couleur, on ajuste le bloc) --- */
+        pre {
+            padding: 0; /* Highlight.js ajoute son propre padding */
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            margin: 15px 0;
+        }
+        
+        pre code.hljs {
+            padding: 15px;
+            display: block;
+            border-radius: 8px;
+        }
+
+        code {
+            font-family: Consolas, 'Courier New', monospace;
+            background-color: #e9ecef;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #c0392b;
+        }
+
+        /* --- Sections Spécifiques --- */
+        .note {
+            background-color: #ecf0f1;
+            border-left: 5px solid #f39c12;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .note strong {
+            color: #f39c12;
+        }
+
+        /* --- Activités et Exercices --- */
+        .activite, .exercice {
+            background-color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #bdc3c7;
+        }
+
+        .activite-header, .exercice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .enonce {
+            font-style: italic;
+            margin-bottom: 15px;
+            border-left: 3px solid #3498db;
+            padding-left: 10px;
+        }
+
+        /* Boutons Cacher/Afficher */
+        .solution-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .solution-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .solution {
+            /* Solution cachée par défaut */
+            display: none;
+            margin-top: 15px;
+            border-top: 2px dashed #bdc3c7;
+            padding-top: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📚 Cours: Fonctions Utiles de C# pour le Tri et la Recherche</h1>
+
+        <p>Ce cours explore l'utilisation des fonctions intégrées en C# pour le tri et la recherche dans les collections, ainsi que les mécanismes pour personnaliser la comparaison des éléments, y compris pour les objets complexes.</p>
+
+        <h2>1. Triage des Données avec <code>Array.Sort()</code> et <code>List&lt;T&gt;.Sort()</code></h2>
+        
+        <h3>Définition</h3>
+        <p>Le **tri** est l'opération qui consiste à réorganiser les éléments d'une collection (comme un tableau ou une liste) dans un ordre spécifique (croissant, décroissant, alphabétique, etc.). En C#, les classes <code>Array</code> et <code>List&lt;T&gt;</code> offrent des méthodes intégrées, comme **<code>Array.Sort()</code>** et **<code>List&lt;T&gt;.Sort()</code>**, qui utilisent un algorithme de tri efficace (un dérivé de l'**Introsort**) pour ordonner les éléments. Ces fonctions sont conçues pour être utilisées sur des tableaux et des <code>List&lt;T&gt;</code>.</p>
+        
+        <div class="note">
+            <strong>À noter :</strong> Pour les autres structures de données comme les piles, files ou listes chaînées, vous devez soit coder votre propre algorithme de tri, soit transférer les données dans un tableau ou un <code>List&lt;T&gt;</code>.
+        </div>
+
+        <h3>Exemple en C#</h3>
+        <p>Cet exemple montre comment utiliser les méthodes de tri par défaut sur un tableau et un <code>List&lt;int&gt;</code>.</p>
+
+        <pre><code class="language-csharp">using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public class TriParDefaut
+{
+    public static void Executer()
+    {
+        // --- 1. Tri d'un Tableau (Array) ---
+        int[] tableau = new int[] { 3, 5, 9, 1, 2, 4, 8, 6, 7, 0 };
+        Console.WriteLine("Tableau avant le tri: " + string.Join(", ", tableau));
+
+        // Utilise la méthode statique Array.Sort pour trier le tableau
+        // Le tri s'effectue 'sur place' et par ordre croissant (ordre naturel).
+        Array.Sort(tableau);
+
+        Console.WriteLine("Tableau après Array.Sort(): " + string.Join(", ", tableau));
+        // Sortie attendue: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+
+        // --- 2. Tri d'un Vecteur (List<T>) ---
+        List&lt;int&gt; vecteur = new List&lt;int&gt;(new int[] { 33, 11, 44, 22 });
+        Console.WriteLine("\nVecteur avant le tri: " + string.Join(", ", vecteur));
+
+        // Utilise la méthode d'instance Sort() pour trier le vecteur
+        // Le tri s'effectue 'sur place' et par ordre croissant (ordre naturel).
+        vecteur.Sort();
+
+        Console.WriteLine("Vecteur après List&lt;int&gt;.Sort(): " + string.Join(", ", vecteur));
+        // Sortie attendue: 11, 22, 33, 44
+    }
+}</code></pre>
+
+        <h3>🚀 Activités</h3>
+
+        <div class="activite" id="activite-1-1">
+            <div class="activite-header">
+                <h4>🎯 Activité 1 (Facile) : Trier un tableau de chaînes de caractères</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-1-1')">Afficher/Cacher Solution</button>
+            </div>
+            <p class="enonce">Déclarez un tableau de chaînes de caractères représentant des noms de fruits. Utilisez la fonction de tri intégrée pour les ordonner par ordre alphabétique. Affichez le tableau avant et après le tri.</p>
+            <div class="solution" id="solution-1-1">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">string[] fruits = { "pomme", "banane", "orange", "kiwi" };
+Console.WriteLine("Avant tri: " + string.Join(", ", fruits));
+Array.Sort(fruits); // Tri par défaut (ordre alphabétique)
+Console.WriteLine("Après tri: " + string.Join(", ", fruits));
+// Correction: banane, kiwi, orange, pomme</code></pre>
+            </div>
+        </div>
+
+        <div class="activite" id="activite-1-2">
+            <div class="activite-header">
+                <h4>✍ Activité 2 (Moyen) : Trier une liste de nombres décimaux</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-1-2')">Afficher/Cacher Solution</button>
+            </div>
+            <p class="enonce">Créez une <code>List&lt;double&gt;</code> contenant au moins cinq nombres décimaux. Utilisez la fonction de tri de la liste pour les ordonner du plus petit au plus grand. Affichez le résultat.</p>
+            <div class="solution" id="solution-1-2">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">List&lt;double&gt; prix = new List&lt;double&gt; { 19.99, 5.50, 100.00, 0.75, 45.25 };
+Console.WriteLine("Liste avant tri: " + string.Join("$, ", prix) + "$");
+prix.Sort(); // Tri par défaut pour les doubles
+Console.WriteLine("Liste après tri: " + string.Join("$, ", prix) + "$");
+// Correction: 0,75$, 5,5$, 19,99$, 45,25$, 100$</code></pre>
+            </div>
+        </div>
+
+        <h3>📝 Exercices</h3>
+
+        <div class="exercice" id="exercice-1-1">
+            <div class="exercice-header">
+                <h4>💡 Exercice 1 (Facile) : Vérification du tri</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-ex-1-1')">Afficher/Cacher Correction</button>
+            </div>
+            <p class="enonce">Soit le tableau <code>int[] donnees = { 10, 5, 20, 15, 30 }</code>. Écrivez le code C# pour trier ce tableau. Quelle est la valeur de l'élément à l'index 1 après le tri ?</p>
+            <div class="solution" id="solution-ex-1-1">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">int[] donnees = { 10, 5, 20, 15, 30 };
+Array.Sort(donnees);
+// Le tableau devient: { 5, 10, 15, 20, 30 }
+// La valeur à l'index 1 est: 10</code></pre>
+            </div>
+        </div>
+
+        <div class="exercice" id="exercice-1-2">
+            <div class="exercice-header">
+                <h4>🧠 Exercice 2 (Moyen) : Tri et taille de la collection</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-ex-1-2')">Afficher/Cacher Correction</button>
+            </div>
+            <p class="enonce">Créez un <code>List&lt;int&gt;</code> vide, ajoutez-y les nombres 50, 10, 40, 20, 30. Triez la liste. Quel est le nombre d'éléments dans la liste après le tri ? Pourquoi la taille ne change-t-elle pas ?</p>
+            <div class="solution" id="solution-ex-1-2">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">List&lt;int&gt; nombres = new List&lt;int&gt;();
+nombres.Add(50);
+nombres.Add(10);
+nombres.Add(40);
+nombres.Add(20);
+nombres.Add(30);
+
+nombres.Sort();
+// La liste devient: { 10, 20, 30, 40, 50 }
+// Le nombre d'éléments est: 5.
+// Explication: Le tri modifie uniquement l'ordre des éléments existants dans la collection. Il n'ajoute ni ne retire aucun élément.</code></pre>
+            </div>
+        </div>
+
+        <hr>
+
+        <h2>2. Recherche Binaire avec <code>Array.BinarySearch()</code> et <code>List&lt;T&gt;.BinarySearch()</code></h2>
+        
+        <h3>Définition</h3>
+        <p>La **recherche binaire** (ou dichotomique) est un algorithme de recherche très efficace qui permet de trouver l'index d'un élément dans une collection **triée**. Contrairement à la recherche linéaire (qui vérifie chaque élément un par un), la recherche binaire divise à plusieurs reprises l'intervalle de recherche par deux.</p>
+        
+        <p>La méthode <code>BinarySearch</code> retourne l'**index** de l'élément s'il est trouvé. Si l'élément n'est pas trouvé, elle retourne un nombre **négatif**. Ce nombre négatif est le complément de l'index où l'élément <em>devrait</em> se trouver (appelé "index de complément bit à bit").</p>
+        
+        <div class="note">
+            <strong>Condition essentielle :</strong> La collection (tableau ou <code>List&lt;T&gt;</code>) **doit** être triée avant d'utiliser <code>BinarySearch()</code>.
+        </div>
+
+        <h3>Exemple en C#</h3>
+        <p>Cet exemple démontre l'utilisation de la recherche binaire sur un tableau et une liste déjà triés.</p>
+
+        <pre><code class="language-csharp">using System;
+using System.Collections.Generic;
+
+public class RechercheBinaire
+{
+    public static void Executer()
+    {
+        // Tableau DOIT être trié pour que la recherche binaire fonctionne correctement.
+        int[] tableauTrie = new int[] { 0, 1, 2, 7, 8, 9, 15, 16, 17, 23, 24, 25 };
+
+        // --- 1. Recherche d'un élément existant (Array) ---
+        int indexTrouve = Array.BinarySearch(tableauTrie, 15);
+        Console.WriteLine($"Index de 15: {indexTrouve}"); // Affiche 6
+
+        // --- 2. Recherche d'un élément absent (Array) ---
+        int indexAbsent = Array.BinarySearch(tableauTrie, 5);
+        Console.WriteLine($"Index de 5: {indexAbsent}"); // Affiche -4 (signifie: index où 5 devrait être est 3; -(3)-1 = -4)
+
+        // --- 3. Recherche dans un Vecteur (List<T>) ---
+        List&lt;int&gt; vecteurTrie = new List&lt;int&gt;(tableauTrie);
+
+        int indexListTrouve = vecteurTrie.BinarySearch(24);
+        Console.WriteLine($"Index de 24 (List): {indexListTrouve}"); // Affiche 10
+
+        int indexListAbsent = vecteurTrie.BinarySearch(10);
+        Console.WriteLine($"Index de 10 (List): {indexListAbsent}"); // Affiche -7 (signifie: index où 10 devrait être est 6; -(6)-1 = -7)
+    }
+}</code></pre>
+        
+        <h3>🚀 Activités</h3>
+
+        <div class="activite" id="activite-2-1">
+            <div class="activite-header">
+                <h4>🎯 Activité 1 (Facile) : Trouver un index</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-2-1')">Afficher/Cacher Solution</button>
+            </div>
+            <p class="enonce">Soit la liste triée <code>List&lt;string&gt; animaux = { "chat", "chien", "oiseau", "poisson", "serpent" }</code>. Utilisez la recherche binaire pour trouver l'index du mot <code>"poisson"</code>.</p>
+            <div class="solution" id="solution-2-1">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">List&lt;string&gt; animaux = new List&lt;string&gt; { "chat", "chien", "oiseau", "poisson", "serpent" };
+int index = animaux.BinarySearch("poisson");
+Console.WriteLine($"L'index de 'poisson' est: {index}");
+// Correction: 3</code></pre>
+            </div>
+        </div>
+
+        <div class="activite" id="activite-2-2">
+            <div class="activite-header">
+                <h4>✍ Activité 2 (Moyen) : Rechercher après tri</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-2-2')">Afficher/Cacher Solution</button>
+            </div>
+            <p class="enonce">Vous avez le tableau <code>double[] temperatures = { 25.5, 10.0, 30.1, 15.8 }</code>. Triez d'abord le tableau, puis utilisez la recherche binaire pour vérifier si la température <code>15.8</code> se trouve dans le tableau. Affichez le résultat de la recherche.</p>
+            <div class="solution" id="solution-2-2">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">double[] temperatures = { 25.5, 10.0, 30.1, 15.8 };
+Array.Sort(temperatures); // Le tableau devient: { 10.0, 15.8, 25.5, 30.1 }
+
+int index = Array.BinarySearch(temperatures, 15.8);
+Console.WriteLine($"Résultat de la recherche pour 15.8: {index}");
+// Correction: 1 (Index de 15.8 dans le tableau trié)</code></pre>
+            </div>
+        </div>
+
+        <h3>📝 Exercices</h3>
+
+        <div class="exercice" id="exercice-2-1">
+            <div class="exercice-header">
+                <h4>💡 Exercice 1 (Facile) : Interprétation du résultat négatif</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-ex-2-1')">Afficher/Cacher Correction</button>
+            </div>
+            <p class="enonce">Le tableau trié <code>int[] nombres = { 5, 10, 15, 20 }</code> est donné. Effectuez une recherche binaire pour le nombre <code>12</code>. Quel est le résultat retourné ?</p>
+            <div class="solution" id="solution-ex-2-1">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">int[] nombres = { 5, 10, 15, 20 };
+int resultat = Array.BinarySearch(nombres, 12);
+// 12 devrait être inséré à l'index 2 (entre 10 et 15).
+// Le résultat est donc: -(2) - 1 = -3</code></pre>
+            </div>
+        </div>
+
+        <div class="exercice" id="exercice-2-2">
+            <div class="exercice-header">
+                <h4>🧠 Exercice 2 (Moyen) : Impact du non-tri</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-ex-2-2')">Afficher/Cacher Correction</button>
+            </div>
+            <p class="enonce">Expliquez en quoi la recherche binaire donnerait des résultats non fiables si elle était effectuée sur le tableau **non trié** <code>int[] donnees = { 100, 10, 50 }</code>, en recherchant la valeur <code>50</code>.</p>
+            <div class="solution" id="solution-ex-2-2">
+                <h5>Correction :</h5>
+                <p><strong>Le résultat est non fiable</strong> parce que l'algorithme de recherche binaire dépend de l'ordre des éléments pour fonctionner correctement. Il suppose que le milieu d'une plage de recherche est soit plus grand, soit plus petit que l'élément recherché pour éliminer la moitié de la plage.</p>
+                <p>Sur <code>{ 100, 10, 50 }</code>, si l'on recherche <code>50</code>, l'algorithme pourrait :</p>
+                <ol>
+                    <li>Commencer au milieu (index 1), qui est <code>10</code>.</li>
+                    <li>Si l'on suppose que le tri est croissant, <code>50</code> est plus grand que <code>10</code>, il chercherait dans la "seconde moitié" (l'élément à l'index 2, qui est <code>50</code>).</li>
+                </ol>
+                <p>Il pourrait par chance le trouver. **Cependant**, dans d'autres cas (comme la recherche de 10), il pourrait éliminer prématurément la partie où se trouve l'élément, car l'ordre est erroné. **Le comportement n'est pas garanti et peut donner un résultat négatif même si l'élément est présent.**</p>
+            </div>
+        </div>
+        
+        <hr>
+
+        <h2>3. Personnalisation du Tri avec une Fonction de Comparaison</h2>
+        
+        <h3>Définition</h3>
+        <p>Pour trier selon une autre règle (ordre inverse, critère complexe), on peut fournir une **fonction de comparaison** (appelée <code>Comparison&lt;T&gt;</code> ou un <code>IComparer&lt;T&gt;</code>).</p>
+        
+        <p>La fonction de comparaison est une méthode qui prend **deux éléments** du type de la collection à trier et retourne un **entier** pour indiquer leur ordre relatif :</p>
+        <ul>
+            <li><strong>-1 :</strong> Si l'élément 1 est **plus petit** que l'élément 2 (i.e., élément 1 vient avant élément 2).</li>
+            <li><strong>0 :</strong> Si l'élément 1 est **égal** à l'élément 2.</li>
+            <li><strong>1 :</strong> Si l'élément 1 est **plus grand** que l'élément 2 (i.e., élément 1 vient après élément 2).</li>
+        </ul>
+
+        <h3>Format de la Fonction</h3>
+        <pre><code class="language-csharp">private static int NomDeFonctionDeComparaison(Type element1, Type element2)
+{
+    // Logique de comparaison...
+    return -1 ou 0 ou 1;
+}</code></pre>
+        <p>Cette fonction est ensuite passée en paramètre à la méthode <code>Sort</code>: <code>Array.Sort(tableau, NomDeFonctionDeComparaison)</code> ou <code>vecteur.Sort(NomDeFonctionDeComparaison)</code>.</p>
+
+        <h3>Exemple en C#</h3>
+        <p>Cet exemple montre comment trier des entiers en **ordre inverse** et comment utiliser la méthode intégrée <code>CompareTo</code> pour simplifier la logique de comparaison.</p>
+        
+        <pre><code class="language-csharp">using System;
+using System.Collections.Generic;
+
+public class ComparaisonPersonnalisee
+{
+    // Fonction de comparaison pour trier en ordre décroissant
+    private static int TrierInverse(int element1, int element2)
+    {
+        // On inverse les paramètres pour utiliser le CompareTo par défaut
+        return element2.CompareTo(element1); 
+    }
+
+    public static void Executer()
+    {
+        int[] nombres = new int[] { 3, 1, 4, 1, 5, 9, 2, 6 };
+        Console.WriteLine("Avant tri: " + string.Join(", ", nombres));
+
+        // On passe la fonction de comparaison en paramètre
+        Array.Sort(nombres, TrierInverse);
+
+        Console.WriteLine("Après tri inverse: " + string.Join(", ", nombres));
+        // Sortie attendue: 9, 6, 5, 4, 3, 2, 1, 1
+    }
+}</code></pre>
+
+        <h3>🚀 Activités</h3>
+
+        <div class="activite" id="activite-3-1">
+            <div class="activite-header">
+                <h4>🎯 Activité 1 (Facile) : Tri alphabétique inverse</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-3-1')">Afficher/Cacher Solution</button>
+            </div>
+            <p class="enonce">Écrivez une fonction de comparaison pour trier un tableau de chaînes de caractères en **ordre alphabétique inverse** (de Z à A). Appliquez-la à un tableau de trois noms.</p>
+            <div class="solution" id="solution-3-1">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">// Fonction de comparaison pour chaînes en ordre inverse
+private static int ComparerChainesInverse(string s1, string s2)
+{
+    // On inverse les paramètres pour utiliser le CompareTo par défaut
+    return s2.CompareTo(s1);
+}
+
+string[] noms = { "Alice", "Bob", "Charlie" };
+Array.Sort(noms, ComparerChainesInverse);
+// Correction: Charlie, Bob, Alice</code></pre>
+            </div>
+        </div>
+
+        <div class="activite" id="activite-3-2">
+            <div class="activite-header">
+                <h4>✍ Activité 2 (Moyen) : Tri "Pairs en Premier"</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-3-2')">Afficher/Cacher Solution</button>
+            </div>
+            <p class="enonce">Écrivez une fonction de comparaison qui trie les nombres entiers de manière à ce que **tous les nombres pairs** apparaissent en premier dans la collection, suivis de tous les nombres impairs. Si deux nombres sont de même parité (tous deux pairs ou tous deux impairs), leur ordre relatif doit rester l'ordre croissant naturel.</p>
+            <div class="solution" id="solution-3-2">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">private static int PairPlusGrandQueImpair(int element1, int element2)
+{
+    bool estPair1 = element1 % 2 == 0;
+    bool estPair2 = element2 % 2 == 0;
+
+    if (estPair1 && !estPair2)
+    {
+        return -1; // Pair vient AVANT Impair (élément 1 est 'plus petit' dans l'ordre)
+    }
+    else if (!estPair1 && estPair2)
+    {
+        return 1; // Impair vient APRES Pair (élément 1 est 'plus grand' dans l'ordre)
+    }
+    else
+    {
+        // Si même parité (Pair-Pair ou Impair-Impair), trier par ordre naturel croissant.
+        return element1.CompareTo(element2);
+    }
+}
+
+int[] nombres = { 5, 4, 1, 8, 3, 2 };
+Array.Sort(nombres, PairPlusGrandQueImpair);
+// Correction: 2, 4, 8, 1, 3, 5</code></pre>
+            </div>
+        </div>
+
+        <h3>📝 Exercices</h3>
+
+        <div class="exercice" id="exercice-3-1">
+            <div class="exercice-header">
+                <h4>💡 Exercice 1 (Facile) : Valeurs de retour</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-ex-3-1')">Afficher/Cacher Correction</button>
+            </div>
+            <p class="enonce">Dans une fonction de comparaison <code>Compare(A, B)</code> pour le tri croissant :</p>
+            <ol>
+                <li>Quelle valeur est retournée si <code>A = 10</code> et <code>B = 5</code> ?</li>
+                <li>Quelle valeur est retournée si <code>A = 5</code> et <code>B = 10</code> ?</li>
+                <li>Quelle valeur est retournée si <code>A = 10</code> et <code>B = 10</code> ?</li>
+            </ol>
+            <div class="solution" id="solution-ex-3-1">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">// 1. A est plus grand que B, donc A vient après B. La fonction retourne 1.
+// 2. A est plus petit que B, donc A vient avant B. La fonction retourne -1.
+// 3. A est égal à B. La fonction retourne 0.</code></pre>
+            </div>
+        </div>
+
+        <div class="exercice" id="exercice-3-2">
+            <div class="exercice-header">
+                <h4>🧠 Exercice 2 (Moyen) : Tri par longueur de chaîne</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-ex-3-2')">Afficher/Cacher Correction</button>
+            </div>
+            <p class="enonce">Écrivez une fonction de comparaison pour trier une liste de chaînes de caractères par **longueur croissante**. Si deux chaînes ont la même longueur, elles doivent être triées par ordre alphabétique normal.</p>
+            <div class="solution" id="solution-ex-3-2">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">private static int ComparerParLongueur(string s1, string s2)
+{
+    // Comparaison de la longueur
+    int comparaisonLongueur = s1.Length.CompareTo(s2.Length);
+
+    if (comparaisonLongueur != 0)
+    {
+        // Si les longueurs sont différentes, l'ordre est déterminé par la longueur.
+        return comparaisonLongueur;
+    }
+    else
+    {
+        // Si les longueurs sont égales, l'ordre est déterminé par l'ordre alphabétique normal.
+        return s1.CompareTo(s2);
+    }
+}
+
+List&lt;string&gt; mots = new List&lt;string&gt; { "chat", "souris", "poisson", "chien" };
+mots.Sort(ComparerParLongueur);
+// Correction: chat, chien, souris, poisson</code></pre>
+            </div>
+        </div>
+
+        <hr>
+
+        <h2>4. Triage d'Objets Complexes avec <code>IComparable&lt;T&gt;</code></h2>
+        
+        <h3>Définition</h3>
+        <p>Pour permettre le tri et la recherche binaire de vos propres objets complexes, la classe doit implémenter l'interface générique **<code>IComparable&lt;T&gt;</code>**.</p>
+        
+        <p>L'implémentation de <code>IComparable&lt;T&gt;</code> oblige la classe à définir une méthode publique appelée **<code>CompareTo(T autreObjet)</code>**. Cette méthode est responsable de comparer l'objet <em>courant</em> (<code>this</code>) avec un autre objet du même type (<code>autreObjet</code>) et de retourner l'entier <strong>-1, 0 ou 1</strong>.</p>
+
+        <h3>Exemple en C#</h3>
+        <p>L'exemple utilise une classe <code>Carte</code> pour définir un ordre de tri basé d'abord sur la <code>Sorte</code> puis sur la <code>Valeur</code>.</p>
+
+        <pre><code class="language-csharp">using System;
+using System.Collections.Generic;
+
+// 1. La classe doit implémenter l'interface IComparable&lt;T&gt;
+public class Carte : IComparable&lt;Carte&gt;
+{
+    public enum Sortes { COEUR, CARREAU, TREFLE, PIQUE };
+    public Sortes Sorte { get; set; }
+    public int Valeur { get; set; }
+
+    // ... Constructeur et ToString() omis pour la concision ...
+
+    // 2. Implémentation de la méthode CompareTo
+    public int CompareTo(Carte autreCarte)
+    {
+        // --- Étape 1: Comparaison par Sorte (ordre principal) ---
+        int resultatSorte = this.Sorte.CompareTo(autreCarte.Sorte);
+
+        if (resultatSorte != 0)
+        {
+            // Si les sortes sont différentes, l'ordre est déterminé par la sorte.
+            return resultatSorte;
+        }
+        else
+        {
+            // --- Étape 2: Si les Sortes sont identiques, comparaison par Valeur (ordre secondaire) ---
+            return this.Valeur.CompareTo(autreCarte.Valeur);
+        }
+    }
+}
+
+public class TriObjets
+{
+    public static void Executer()
+    {
+        List&lt;Carte&gt; jeuDeCartes = new List&lt;Carte&gt;
+        {
+            // ... (initialisation des cartes) ...
+        };
+
+        // Le tri fonctionne car Carte implémente IComparable&lt;Carte&gt;
+        jeuDeCartes.Sort();
+        // ... (affichage) ...
+    }
+}</code></pre>
+
+        <h3>🚀 Activités</h3>
+
+        <div class="activite" id="activite-4-1">
+            <div class="activite-header">
+                <h4>🎯 Activité 1 (Facile) : Tri d'objets avec un seul critère</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-4-1')">Afficher/Cacher Solution</button>
+            </div>
+            <p class="enonce">Créez une classe <code>Personne</code> avec une propriété <code>Age</code> (int). Implémentez <code>IComparable&lt;Personne&gt;</code> pour trier les objets <code>Personne</code> uniquement par **<code>Age</code> croissant**.</p>
+            <div class="solution" id="solution-4-1">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">public class Personne : IComparable&lt;Personne&gt;
+{
+    public int Age { get; set; }
+    public Personne(int age) { this.Age = age; }
+    public override string ToString() => $"({Age} ans)";
+
+    public int CompareTo(Personne autre)
+    {
+        // On compare uniquement l'âge
+        return this.Age.CompareTo(autre.Age);
+    }
+}
+
+List&lt;Personne&gt; personnes = new List&lt;Personne&gt; { new Personne(25), new Personne(18), new Personne(40) };
+personnes.Sort();
+// Correction: (18 ans), (25 ans), (40 ans)</code></pre>
+            </div>
+        </div>
+
+        <div class="activite" id="activite-4-2">
+            <div class="activite-header">
+                <h4>✍ Activité 2 (Moyen) : Tri d'objets sur deux critères</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-4-2')">Afficher/Cacher Solution</button>
+            </div>
+            <p class="enonce">Modifiez la classe <code>Personne</code> ci-dessus en ajoutant une propriété <code>Nom</code> (string). Le tri doit se faire d'abord par <code>Nom</code> (ordre alphabétique croissant), puis par <code>Age</code> (croissant) si les noms sont identiques.</p>
+            <div class="solution" id="solution-4-2">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">public class Personne : IComparable&lt;Personne&gt;
+{
+    public string Nom { get; set; }
+    public int Age { get; set; }
+    public Personne(string n, int a) { this.Nom = n; this.Age = a; }
+    public override string ToString() => $"{Nom} ({Age})";
+
+    public int CompareTo(Personne autre)
+    {
+        // 1. Comparaison par Nom
+        int resultatNom = this.Nom.CompareTo(autre.Nom);
+
+        if (resultatNom != 0)
+        {
+            return resultatNom;
+        }
+        else
+        {
+            // 2. Si les Noms sont identiques, comparaison par Age
+            return this.Age.CompareTo(autre.Age);
+        }
+    }
+}
+List&lt;Personne&gt; personnes = new List&lt;Personne&gt; { new Personne("Bob", 30), new Personne("Alice", 20), new Personne("Bob", 25) };
+personnes.Sort();
+// Correction: Alice (20), Bob (25), Bob (30)</code></pre>
+            </div>
+        </div>
+
+        <h3>📝 Exercices</h3>
+
+        <div class="exercice" id="exercice-4-1">
+            <div class="exercice-header">
+                <h4>💡 Exercice 1 (Facile) : Implémentation manquante</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-ex-4-1')">Afficher/Cacher Correction</button>
+            </div>
+            <p class="enonce">Quel est le problème de conception si l'on tente de trier une <code>List&lt;Produit&gt;</code> où la classe <code>Produit</code> n'implémente pas <code>IComparable&lt;Produit&gt;</code> ou si l'on ne fournit pas de fonction de comparaison externe ?</p>
+            <div class="solution" id="solution-ex-4-1">
+                <h5>Correction :</h5>
+                <p><strong>Problème :</strong> Le compilateur C# déclenchera une erreur à l'exécution ou de compilation car il ne sait pas comment comparer deux objets <code>Produit</code>. Il n'existe pas d'ordre "naturel" ou par défaut pour les types personnalisés. La méthode <code>Sort()</code> ne peut pas fonctionner sans la logique de comparaison.</p>
+            </div>
+        </div>
+
+        <div class="exercice" id="exercice-4-2">
+            <div class="exercice-header">
+                <h4>🧠 Exercice 2 (Moyen) : Tri inverse sur un objet</h4>
+                <button class="solution-btn" onclick="toggleSolution('solution-ex-4-2')">Afficher/Cacher Correction</button>
+            </div>
+            <p class="enonce">Modifiez l'implémentation de <code>CompareTo</code> de la classe <code>Personne</code> de l'Activité 2 pour que le tri se fasse d'abord par **<code>Age</code> décroissant** et ensuite par <code>Nom</code> **croissant** si les âges sont identiques.</p>
+            <div class="solution" id="solution-ex-4-2">
+                <h5>Correction :</h5>
+                <pre><code class="language-csharp">public int CompareTo(Personne autre)
+{
+    // 1. Comparaison par Age (Décroissant)
+    // On inverse les paramètres : autre.Age.CompareTo(this.Age)
+    int resultatAgeInverse = autre.Age.CompareTo(this.Age);
+
+    if (resultatAgeInverse != 0)
+    {
+        return resultatAgeInverse;
+    }
+    else
+    {
+        // 2. Si les Âges sont identiques, comparaison par Nom (Croissant)
+        return this.Nom.CompareTo(autre.Nom);
+    }
+}
+
+List&lt;Personne&gt; personnes = new List&lt;Personne&gt; { new Personne("Xavier", 35), new Personne("Yann", 40), new Personne("Xavier", 40) };
+personnes.Sort();
+// Correction (par ordre décroissant d'âge, puis croissant de nom) : Yann (40), Xavier (40), Xavier (35)</code></pre>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleSolution(id) {
+            const solutionDiv = document.getElementById(id);
+            if (solutionDiv.style.display === "none" || solutionDiv.style.display === "") {
+                solutionDiv.style.display = "block";
+            } else {
+                solutionDiv.style.display = "none";
+            }
+        }
+        
+        // Initialise Highlight.js après le chargement du DOM
+        document.addEventListener('DOMContentLoaded', (event) => {
+            hljs.highlightAll();
+        });
+    </script>
+
+</body>
+</html>
